@@ -13,16 +13,16 @@ lock=$HOME/logs-esco/lockCleanBucket
 	for i in $rlog/cleanBucket*.LOG.gz ; do mv $i ${i%.LOG.gz}.log.gz; done;
 	
 	logClean=$rlog/cleanBucket.`date +'%d'`.LOG
-	echo "\nnettoyage de nc-prod-0 encours"
+	echo -e "\nnettoyage de nc-prod-0 encours"
 	/usr/bin/nice $rcode/cleanBucket.pl s3://nc-prod-0 90 all > $logClean  2>&1
 	date 
 	tail -1 $logClean
 
 	date
-	echo "\nnettoyage de nc-prod-corbeille"
+	echo -e "\nnettoyage de nc-prod-corbeille"
 	/usr/bin/nice $rcode/cleanBucket.pl s3://nc-prod-corbeille all >> $logClean 2>&1
 	date
 	tail -1 $logClean
-	echo "\nnettoyage de nc-prod terminé"
+	echo -e "\nnettoyage de nc-prod terminé"
 ) 9>${lock}
 
