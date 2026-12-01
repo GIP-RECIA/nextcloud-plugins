@@ -7,7 +7,7 @@ use utf8;
 use Data::Dumper;
 
 # construteur
-# Créer un Object variable avec le valeur par défaut donnée par $confHash, s'il existe
+# Créer un Object variable avec la valeur par défaut donnée par $confHash, s'il existe
 sub new {
 	my $class = $_[0];
 	my $confHash = $_[1];
@@ -19,7 +19,7 @@ sub new {
 	bless $self, $class;
 }
 
-# ajoute au Variables le parametre du type '$\w' donné par confHash
+# ajoute aux Variables le parametre du type '$\w' donné par confHash
 sub add { # pour ajouter des parametres variables
 	my $this = shift;
 	my $confHash = $_[0];
@@ -31,7 +31,7 @@ sub add { # pour ajouter des parametres variables
 
 
 
-sub instancie { # pour instancie les variables a partir des groupements des regex
+sub instancie { # pour instancier les variables a partir des groupements des regex
 				# 
 				# return un nouvel objet Variables instancié
 	my $this = shift;

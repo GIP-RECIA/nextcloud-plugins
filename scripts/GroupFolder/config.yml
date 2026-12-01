@@ -268,4 +268,5 @@ etabs:
                   - delete
                   - share
                 quotaF: 50
+  - regex: '(?P<uai>\d{7}\w);'
 ...

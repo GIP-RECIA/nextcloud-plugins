@@ -89,18 +89,28 @@ sub etabNCbyUai {
 }
 sub readNC {
 	my $class = shift;
-	my $siren = shift;
-	§DEBUG "->readNC $siren";
+	my $sirenOrUai = shift;
+	§DEBUG "->readNC $sirenOrUai";
+	my $isUai=length($sirenOrUai) == 8;
+
+	my $etab;
+	my $requete;
 	
-	my $etab = $etabInBase{$siren};
+	if ($isUai) {
+		$etab = $etabInBaseByUai{$sirenOrUai};
+		$requete = q/select * from oc_etablissements where uai=?/;
+	} else {
+		$etab = $etabInBase{$sirenOrUai};
+		$requete = q/select * from oc_etablissements where siren=?/;
+	}
 
 	unless ($etab) {
-		my $sqlRes = util->executeSql(q/select * from oc_etablissements where siren=?/, $siren);
+		my $sqlRes = util->executeSql($requete, $sirenOrUai);
 		while (my @tuple =  $sqlRes->fetchrow_array()) {
 			$etab = Etab->new(@tuple);
 			$etabInBase{$etab->siren} = $etab;
 			if ($etab->uai) {
-				etabInBaseByUai{$etab->uai} = $etab;
+				$etabInBaseByUai{$etab->uai} = $etab;
 			}
 			last;
 		}

@@ -51,6 +51,7 @@ use GroupFolder;
 use Variables;
 
 my $fileYml = "groupFolder.yml";
+my $fileEtab = "allEtab.txt";
 my $test = 0;
 my $loglevel;
 my $forceQuota;
@@ -192,7 +193,19 @@ if ($test) {
 		local $Data::Dumper::Indent= 1;
 		local $Data::Dumper::Deepcopy = 1;
 		local $Data::Dumper::Sortkeys = \&orderTags;
-		§FATAL "Mode Test seulement : \n", Data::Dumper->Dump([$config], ["config"]);
+		§WARN "Mode Test seulement : \n", Data::Dumper->Dump([$config], ["config"]);
+		my $etabVariables = Variables->new();
+		my $cpt=0;
+		foreach my $confEtab (@{$config->{etabs}}) {
+			for my $id (listEtabByRegex($confEtab)) {
+				if (length($id) == 8 ) {
+					$etabVariables->add({'$uai'.$cpt++, "$id"});
+				} else {
+					$etabVariables->add({'$siren'.$cpt++, "$id"});
+				}
+			}
+		}
+		§FATAL "Mode Test seulement \n",  Dumper($etabVariables);
 	}
 	§INFO "Mode Test : Dump du fichier de conf";
 	§INFO Dumper($config);
@@ -512,8 +525,38 @@ sub traitementEtab {
 		}
 		
 		return $reloadEtab;
+	} else { # pas de siren peut-etre une regex
+		for my $sirenOrUai (listEtabByRegex($confEtab )) {
+			my $etabNC = Etab->readNC($sirenOrUai);
+			if ($etabNC) {
+				$etabVariables->add({'$uai', $etabNC->uai, '$siren', $etabNC->siren});
+			}
+		}
 	}
 	return 0;
+}
+
+sub listEtabByRegex {
+	my ($confEtab) = @_; 
+	my $regexEtabs = $confEtab->{regex};
+	my @listEtab =();
+	if ($regexEtabs) {
+		# cette regex va être utlisé pour recuperer les etabs du fichier all etab.
+		my $etabFile =  ${util::PARAM}{'NC_CONF'}. "/$fileEtab";
+		open ETABS , $etabFile or §FATAL "$! $etabFile";
+		while (<ETABS>) {
+			next if (/^(#|\s*$)/);
+			if (/$regexEtabs/) {
+				my $id = $+{'uai'};
+				$id = $+{'siren'} unless $id;
+				if ($id) {
+					push @listEtab, $id;
+				}
+			}
+		}
+		close ETABS;
+	}
+	return @listEtab;
 }
 
 #util->occ("user:list");
