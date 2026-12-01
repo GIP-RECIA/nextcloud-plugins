@@ -10,7 +10,7 @@
 
 =head1 SYNOPSIS
 
-	loadGroupFolder.pl [-t] [-q] [-u] [-f filename.yml] [-l loglevel] (up|all|siren...)
+	loadGroupFolder.pl [-t] [-q] [-u] [-f filename.yml] [-l loglevel] (up|all|(siren|uai)...)
 
 	Options:
 	-t test la conf uniquement, sans (up|all|siren) sort la résolution interne de la conf yaml.
@@ -135,7 +135,7 @@ if ($test) {
 	}
 }
 
-my $sirenList;
+my $isEtabList;
 my $traitementComplet=0;
 my $useTimeStamp = $ARGV[0] eq 'up';
 
@@ -143,15 +143,15 @@ unless ($useTimeStamp) {
 	if ($ARGV[0] eq 'all') {
 		$traitementComplet = 1;
 	} elsif (@ARGV) {
-		$sirenList = join " " , @ARGV;
+		$isEtabList = join " " , @ARGV;
 	} else {
 		$test++;
 	}
 }
 
 §LOG "-------- Start $0 " , join(" ", @ARGV), ' --------';
-if ($sirenList) {
-	§INFO "tient compte que des sirens : $sirenList";
+if ($isEtabList) {
+	§INFO "tient compte que des sirens : $isEtabList";
 }
 §INFO "configFile= ", $configFile;
 §INFO "logsFile= ", $logsFile;
@@ -462,6 +462,59 @@ GROUPLDAP:
 	}
 	return $etabReload;
 }
+
+
+sub traitementOneEtab {
+	my ($idEtab) = @_;
+	my $trace = " etab: $sidEtab; ";
+	my ($etabNC, $isUai) = Etab->readNC($sidEtab);
+
+	if (!$useTimeStamp && $isEtabList && !($isEtabList=~ m/$siren/)) {
+		return 0;
+	}
+
+	unless ($etabNC) {
+		$etabNC = Etab->addEtab($siren, $confEtab->{nom})
+	}
+
+	my $lastTimeStampLdap  = $etabNC->timestamp;
+
+	unless ($lastTimeStampLdap) {
+		$lastTimeStampLdap=$etabTimestamp{$siren};
+	}
+
+	Group->readNC($etabNC);
+
+	my $reloadEtab = 0;
+	foreach my $confFiltreLdap (@$filtreLdapList) {
+		#faire la requete ldap
+		my $filtreLdap =  $confFiltreLdap->{ldapFilterGroups};
+		chomp $filtreLdap ;
+
+		my $localTrace = "$trace $filtreLdap: ";
+		
+		if ($useTimeStamp && $lastTimeStampLdap) {
+			$filtreLdap = sprintf( "(&%s(modifytimestamp>=%sZ))", $filtreLdap, $lastTimeStampLdap);
+		}
+
+		§DEBUG "filtre ldap =", $filtreLdap;
+		my @ldapGroups = util->searchLDAP('ou=groups', $filtreLdap, 'cn');
+
+		§DEBUG "nb ldapGroups =", scalar @ldapGroups;
+		if (@ldapGroups) {
+			$reloadEtab += &traitementEtabGroup($confFiltreLdap, $etabNC, \@ldapGroups, $etabVariables, $localTrace);
+			# si tout est ok on met a jour le  timestamp
+
+			#TODO faire le traitement des utilisateurs ici car on a des groups modifiés
+			$etabNC->timestamp($newTimeStampLdap);
+
+		} else {
+			§INFO "pas de groupe LDAP";
+		}
+	}
+	
+	return $reloadEtab;
+}
 #return 1 si ldap rammene des groups 0 sinon
 sub traitementEtab {
 	my $confEtab = shift;
@@ -475,59 +528,10 @@ sub traitementEtab {
 	}
 		
 	if ($siren) {
-		my $trace = " etab: $siren; ";
-		my $etabNC = Etab->readNC($siren);
 
-		if (!$useTimeStamp && $sirenList && !($sirenList=~ m/$siren/)) {
-			return 0;
-		}
-
-		
-
-		unless ($etabNC) {
-			$etabNC = Etab->addEtab($siren, $confEtab->{nom})
-		}
-
-		my $lastTimeStampLdap  = $etabNC->timestamp;
-
-		unless ($lastTimeStampLdap) {
-			$lastTimeStampLdap=$etabTimestamp{$siren};
-		}
-
-		Group->readNC($etabNC);
-
-		my $reloadEtab = 0;
-		foreach my $confFiltreLdap (@$filtreLdapList) {
-			#faire la requete ldap
-			my $filtreLdap =  $confFiltreLdap->{ldapFilterGroups};
-			chomp $filtreLdap ;
-
-			my $localTrace = "$trace $filtreLdap: ";
-			
-			if ($useTimeStamp && $lastTimeStampLdap) {
-				$filtreLdap = sprintf( "(&%s(modifytimestamp>=%sZ))", $filtreLdap, $lastTimeStampLdap);
-			}
-
-			§DEBUG "filtre ldap =", $filtreLdap;
-			my @ldapGroups = util->searchLDAP('ou=groups', $filtreLdap, 'cn');
-
-			§DEBUG "nb ldapGroups =", scalar @ldapGroups;
-			if (@ldapGroups) {
-				$reloadEtab += &traitementEtabGroup($confFiltreLdap, $etabNC, \@ldapGroups, $etabVariables, $localTrace);
-				# si tout est ok on met a jour le  timestamp
-
-				#TODO faire le traitement des utilisateurs ici car on a des groups modifiés
-				$etabNC->timestamp($newTimeStampLdap);
-
-			} else {
-				§INFO "pas de groupe LDAP";
-			}
-		}
-		
-		return $reloadEtab;
 	} else { # pas de siren peut-etre une regex
 		for my $sirenOrUai (listEtabByRegex($confEtab )) {
-			my $etabNC = Etab->readNC($sirenOrUai);
+			my ($etabNC, $isUai) = Etab->readNC($sirenOrUai);
 			if ($etabNC) {
 				$etabVariables->add({'$uai', $etabNC->uai, '$siren', $etabNC->siren});
 			}

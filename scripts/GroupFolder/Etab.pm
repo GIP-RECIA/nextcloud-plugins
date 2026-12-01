@@ -116,7 +116,7 @@ sub readNC {
 		}
 	}
 	§TRACE Dumper(%etabInBase);
-	return $etab;
+	return ($etab, $isUai);
 }
 
 sub releaseEtab{
