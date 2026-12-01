@@ -41,7 +41,6 @@ use Data::Dumper;
 use Getopt::Long;
 use sigtrap 'handler' => \&END, 'HUP', 'INT','ABRT','QUIT','TERM';
 
-
 use util;
 
 use Folder;
@@ -90,7 +89,6 @@ local $YAML::XS::ForbidDuplicateKeys = 1; # ne marche pas vraiement
 	}
 }
 
-
 MyLogger->level(2, 1);
 
 unless (@ARGV && GetOptions ( "f=s" => \$fileYml, "t" => \$test, "l=i" => \$loglevel, "q" => \$forceQuota, "u" => \$userLoad) ) {
@@ -110,8 +108,6 @@ unless (-f $configFile) {
 		 §FATAL "yml file : $configFile not Found !";
 }
 my $config = LoadFile($configFile);
-
-
 
 my $loadUserCommande = ${util::PARAM}{'NC_SCRIPTS'}. '/loadEtabs.pl ';
 #print "l'entrée: ", Dumper($config);
@@ -163,7 +159,6 @@ unless ($timestampFile) {
 
 §INFO "timestampFile= ", $timestampFile;
 
-
 my %etabTimestamp;
 if (-f $timestampFile ) {
 
@@ -182,8 +177,8 @@ if (-f $timestampFile ) {
 } else {
 	§WARN "timestampFile, $timestampFile,  inexistant !\n";
 }
-my $newTimeStampLdap = util->timestampLdap(time);
 
+my $newTimeStampLdap = util->timestampLdap(time);
 
 if ($test) {
 
@@ -214,14 +209,11 @@ if ($test) {
 
 	§INFO "Mode Test : on fait les calculs sans executer les commandes occ ";
 	util->testMode();
-	
-	
 } 
 
 if ($forceQuota) {
 	GroupFolder->forceQuota(1);
 }
-
 
 my $suffixGroup = $config->{suffixGroup};
 ##### debut du travail ######
@@ -229,10 +221,9 @@ my $suffixGroup = $config->{suffixGroup};
 Folder->readNC;
 
 my %etabForLoad;
-
-
 my $cpt = 0;
 my $fin = 0;
+
 until ($fin++) {
 	$cpt++; # multiples iterations, au cas ou l'annuaire est en cours de mise a jour 
 	§DEBUG "------------------- nouvelle Itération $cpt ------------------"; 
@@ -243,7 +234,6 @@ until ($fin++) {
 	}
 	§DEBUG "-------------------- fin Itération $cpt ------------------";
 }
-
 
 if  ($traitementComplet ) {
 	# on ne supprime pas les folders qui n'existe plus mais il faut supprimer les associations des groupes aux folders qui n'ont plus lieux d'être
@@ -295,14 +285,9 @@ END {
 	§LOG "-------- Stop $0 ---------\n";
 }
 
-
-
-
 sub flat {  # une methode pour applanir un array d'array récursivement
     return map { ref eq 'ARRAY' ? flat(@$_) : $_ } @_;
 }
-
-
 
 sub traitementRegexGroup {
 	my $etabNC = shift;
@@ -369,9 +354,6 @@ sub traitementRegexGroup {
 	}
 }
 
-
-
-
 sub traitementEtabGroup {
 	my $confEtab = shift;
 	my $etabNCdefault = shift;
@@ -419,7 +401,6 @@ sub traitementEtabGroup {
 		
 		#s'il y a un uai on traite sur un autre etab que celui passé en parametre
 		
-		
 GROUPLDAP:
 		foreach my $entryGrp (@{$allLdapGroups}) {
 			next unless $entryGrp;
@@ -463,24 +444,36 @@ GROUPLDAP:
 	return $etabReload;
 }
 
-
 sub traitementOneEtab {
-	my ($idEtab) = @_;
-	my $trace = " etab: $sidEtab; ";
-	my ($etabNC, $isUai) = Etab->readNC($sidEtab);
-
-	if (!$useTimeStamp && $isEtabList && !($isEtabList=~ m/$siren/)) {
+	my ($idEtab, $filtreLdapList, $nomEtab) = @_;
+	my $trace = " etab: $idEtab; ";
+	my ($etabNC, $isUai) = Etab->readNC($idEtab);
+	
+	
+	if (!$useTimeStamp && $isEtabList && !($isEtabList=~ m/$idEtab/)) {
 		return 0;
 	}
 
 	unless ($etabNC) {
-		$etabNC = Etab->addEtab($siren, $confEtab->{nom})
+		if ($isUai || !$nomEtab){ # on ne crééer pas les établissement scolaire (donnés par l'uai)
+			§ERROR "conf avec etab inexistant $idEtab";
+			return 0;
+		}
+		
+		$etabNC = Etab->addEtab($idEtab, $nomEtab);
 	}
 
+	my $etabVariables = Variables->new(); # pour stocker les variables liées à l'établissement
+	if ($isUai) {
+		$etabVariables->add({'$uai', $idEtab});
+	} else {
+		$etabVariables->add({'$siren', $idEtab});
+	}
+	
 	my $lastTimeStampLdap  = $etabNC->timestamp;
 
 	unless ($lastTimeStampLdap) {
-		$lastTimeStampLdap=$etabTimestamp{$siren};
+		$lastTimeStampLdap=$etabTimestamp{$idEtab};
 	}
 
 	Group->readNC($etabNC);
@@ -515,29 +508,27 @@ sub traitementOneEtab {
 	
 	return $reloadEtab;
 }
+
 #return 1 si ldap rammene des groups 0 sinon
 sub traitementEtab {
 	my $confEtab = shift;
-	my $siren = $confEtab->{siren};
+	my $idEtab = $confEtab->{siren};
 	my $filtreLdapList = $confEtab->{ldapFilterList};
-
-	my $etabVariables = Variables->new(); # pour stocker les variables liées à l'établissement
-	 
+	$idEtab = $confEtab->{uai} unless $idEtab;
+	
 	unless ( $filtreLdapList ) {
-				$filtreLdapList = [ $confEtab ];
+		$filtreLdapList = [ $confEtab ];
 	}
-		
-	if ($siren) {
-
-	} else { # pas de siren peut-etre une regex
-		for my $sirenOrUai (listEtabByRegex($confEtab )) {
-			my ($etabNC, $isUai) = Etab->readNC($sirenOrUai);
-			if ($etabNC) {
-				$etabVariables->add({'$uai', $etabNC->uai, '$siren', $etabNC->siren});
-			}
-		}
+	
+	if ($idEtab) {
+		return  traitementOneEtab($idEtab, $filtreLdapList, $confEtab->{nom});
 	}
-	return 0;
+	# pas de siren ni uai  peut-etre une regex
+	my $reloadEtab;
+	for my $sirenOrUai (listEtabByRegex($confEtab )) {
+		$reloadEtab += traitementOneEtab($sirenOrUai, $filtreLdapList);
+	}
+	return $reloadEtab;
 }
 
 sub listEtabByRegex {
