@@ -224,8 +224,9 @@ etabs:
         regex: '^coll:Collectivites:(CONSEIL DEPARTEMENTAL D EURE ET LOIR)_22280001300013'
         last: ifMatch
         group: &group28 'Echanges etablissements.CONSEIL DEPARTEMENTAL D EURE ET LOIR' # création du groupe NC: 'Echanges etablissements.CONSEIL DEPARTEMENTAL D EURE ET LOIR'
+        $f28_name: &folder28 'RESSOURCES_CD28_COLLEGES'
         folders:
-          - folder: &folder28 'RESSOURCES_CD28_COLLEGES' # création du folder 'Échanges CD28-établissements'
+          - folder: *folder28 # création du folder 'Échanges CD28-établissements'
             permF: # droit du groupe 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU LOIRET' sur le folder 'Échanges CD28-établissements'
               - write
               - share
@@ -239,6 +240,7 @@ etabs:
               - share
               - delete
             quotaF: 50
+        admin:  '^$f28_name/.+'
       - ldapFilterGroups: '(&(|  (cn=clg28:Etablissements:*:Administratifs:_DIRECTION:CHEF D ETABLISSEMENT)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:GESTIONNAIRE)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:SECRETAIRE GENERAL)
