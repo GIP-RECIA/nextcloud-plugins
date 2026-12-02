@@ -343,7 +343,7 @@ sub traitementRegexGroup {
 			}
 			
 			my $adminFolderFormat = $confGroup->{admin};
-
+			$adminFolderFormat = $etabVariables->remplace($adminFolderFormat, "$localTrace adminFolderFormat=$adminFolderFormat; ");
 			if ($adminFolderFormat) {
 				GroupFolder->addGroup4AdminFolder(
 						$etabNC,

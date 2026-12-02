@@ -16,7 +16,7 @@ etabs:
   - nom: CD18-CHER
     siren: 22180001400013
     ldapFilterList:
-      - ldapFilterGroups: '(|(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER:services:DIRECTION*)(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER:groupes_locaux:Echanges etablissements:*:Managers))'
+      - ldapFilterGroups: '(|(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER_22180001400013:services:DIRECTION*)(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER_22180001400013:groupes_locaux:Echanges etablissements:*:Managers))'
         regexes:
 #          - regex: 'groupes_locaux:Echanges etablissements:Managers'
 #            group: &group18 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU CHER' # création du groupe NC: 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU CHER'
@@ -94,7 +94,7 @@ etabs:
                   - share
                   - delete
                 quotaF: 50
-      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER:groupes_locaux:Echanges etablissements:Education:Secteur*)'
+      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU CHER_22180001400013:groupes_locaux:Echanges etablissements:Education:Secteur*)'
         regexes:
           - regex: '(Secteur Bourges)$'
             last: ifMatch
@@ -178,8 +178,8 @@ etabs:
   - nom: CD45-LOIRET
     siren: 22450001700013
     ldapFilterList:
-      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU LOIRET:groupes_locaux:Echanges etablissements:Managers)'
-        regex: '^coll:Collectivites:(CONSEIL DEPARTEMENTAL DU LOIRET):groupes_locaux:Echanges etablissements:Managers$'
+      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL DU LOIRET_22450001700013:groupes_locaux:Echanges etablissements:Managers)'
+        regex: '^coll:Collectivites:(CONSEIL DEPARTEMENTAL DU LOIRET)_22450001700013:groupes_locaux:Echanges etablissements:Managers$'
         last: ifMatch
         group: &group45 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU LOIRET' # création du groupe NC: 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU LOIRET'
         folder: &folder45 'Échanges CD45-établissements' # création du folder 'Échanges CD45-établissements'
@@ -194,7 +194,6 @@ etabs:
                            )'
         regexes:
           - regex: '^clg45:Etablissements:([^_:]+\_(\d{7}\w)):Administratifs:\_DIRECTION:(CHEF D ETABLISSEMENT)$'
-          
             last: ifMatch
             uai: '%2$s'
             groups: &groupsEtab45
@@ -218,16 +217,16 @@ etabs:
             last: ifMatch
             uai: '%2$s'
             groups: *groupsEtab45 # même traitement pour les groupes NC: 'GESTIONNAIRE.nomEtab_uai' que celui des groupes 'CHEF D ETABLISSEMENT.nomEtab_uai'
-# CD28-Eure-et-Loir
   - nom: CD28-Eure-et-Loir
     siren: 22280001300013
     ldapFilterList:
-      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL D EURE ET LOIR*:groupes_locaux:Echanges etablissements:Managers)'
-        regex: '^coll:Collectivites:([^:]+):groupes_locaux:Echanges etablissements:Managers'
+      - ldapFilterGroups: '(cn=coll:Collectivites:CONSEIL DEPARTEMENTAL D EURE ET LOIR_22280001300013:groupes_locaux:Echanges etablissements:Managers)'
+        regex: '^coll:Collectivites:(CONSEIL DEPARTEMENTAL D EURE ET LOIR)_22280001300013'
         last: ifMatch
         group: &group28 'Echanges etablissements.CONSEIL DEPARTEMENTAL D EURE ET LOIR' # création du groupe NC: 'Echanges etablissements.CONSEIL DEPARTEMENTAL D EURE ET LOIR'
+        $f28_name: &folder28 'RESSOURCES_CD28_COLLEGES'
         folders:
-          - folder: &folder28 'RESSOURCES_CD28_COLLEGES' # création du folder 'Échanges CD28-établissements'
+          - folder: *folder28 # création du folder 'Échanges CD28-établissements'
             permF: # droit du groupe 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU LOIRET' sur le folder 'Échanges CD28-établissements'
               - write
               - share
@@ -241,10 +240,11 @@ etabs:
               - share
               - delete
             quotaF: 50
+        admin:  '^$f28_name/.+'
       - ldapFilterGroups: '(&(|  (cn=clg28:Etablissements:*:Administratifs:_DIRECTION:CHEF D ETABLISSEMENT)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:GESTIONNAIRE)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:SECRETAIRE GENERAL)
-                           )(!(cn=clg28:Etablissements:FICTIF*)))'
+                           )(cn=clg28:Etablissements:FICTIF*))'
         regexes:
           - regex: '^clg28:Etablissements:([^_:]+\_(\d{7}\w)):Administratifs:[^:]+:(CHEF D ETABLISSEMENT|GESTIONNAIRE|SECRETAIRE GENERAL)$'
             last: ifMatch
