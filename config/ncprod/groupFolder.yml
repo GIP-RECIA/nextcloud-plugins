@@ -241,14 +241,13 @@ etabs:
               - delete
             quotaF: 50
         admin:  '^$f28_name/.+'
-      - ldapFilterGroups: '(&(|  (cn=clg28:Etablissements:*:Administratifs:_DIRECTION:CHEF D ETABLISSEMENT)
+      - ldapFilterGroups: '(&(|  (cn=clg28:Etablissements:*:Administratifs:DIRECTION)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:GESTIONNAIRE)
                                (cn=clg28:Etablissements:*:Administratifs:_PERSONNELS ADMINISTRATIFS:SECRETAIRE GENERAL)
                            )(!(cn=clg28:Etablissements:FICTIF*)))'
         regexes:
-          - regex: '^clg28:Etablissements:([^_:]+\_(\d{7}\w)):Administratifs:[^:]+:(CHEF D ETABLISSEMENT|GESTIONNAIRE|SECRETAIRE GENERAL)$'
+          - regex: '^clg28:Etablissements:([^_:]+\_(\d{7}\w)):Administratifs:(DIRECTION)$'
             last: ifMatch
-            $nom_etab: '%1$s'
             uai: '%2$s'
             groups: &groupsEtab28
               - group: '%3$s.%1$s' # création des groupes NC: 'CHEF D ETABLISSEMENT.nomEtab_uai'
@@ -260,7 +259,7 @@ etabs:
                       - *folder28
                       - '%1$s'
                     quotaF: 50
-                    permF: [] # droits des groupes 'CHEF D ETABLISSEMENT.nomEtab_uai' sur les folders 'Échanges CD45-établissements/nomEtab_uai'
+                    permF: [ write ] # droits des groupes 'CHEF D ETABLISSEMENT.nomEtab_uai' sur les folders 'Échanges CD45-établissements/nomEtab_uai'
               - group: *group28 # donne au groupe 'Echanges etablissements.CONSEIL DEPARTEMENTAL DU LOIRET'
                 folder: *folderEtab28 # les droits sur les folders 'changes CD45-établissements/nomEtab_uai'
                 permF:
@@ -268,4 +267,9 @@ etabs:
                   - delete
                   - share
                 quotaF: 50
+          - regex: '^clg28:Etablissements:([^_:]+\_(\d{7}\w)):Administratifs:[^:]+:(GESTIONNAIRE|SECRETAIRE GENERAL)$'
+            last: ifMatch
+            $nom_etab: '%1$s'
+            uai: '%2$s'
+            groups: *groupsEtab28
 ...
