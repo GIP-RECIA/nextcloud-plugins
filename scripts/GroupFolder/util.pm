@@ -52,12 +52,14 @@ if  (open CONFIG, "$configFile") {
 			$PARAM{$1} = $2;
 		}
 	}
+	$PARAM{'NC_DATA'} = $PARAM{'datadirectory'};
 } else {
 	warn " $configFile: $!";
-
+	#pour le dev des scripts 
+	$PARAM{'NC_DATA'} = $confRep;
 }
 
-$PARAM{'NC_DATA'} = $PARAM{'datadirectory'};
+
 #package util;
 
 my $sqlHost = $PARAM{'dbhost'};

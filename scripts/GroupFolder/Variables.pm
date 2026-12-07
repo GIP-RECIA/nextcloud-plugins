@@ -61,7 +61,6 @@ sub value {
 sub remplace {
 	my ($this, $entree, $trace) = @_;
 	$entree =~ s/(?<!%\d\d?)(\$\w+)/$this->value($1, $trace)/ge;
-
 	return $entree;
 }
 
