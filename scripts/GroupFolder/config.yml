@@ -268,5 +268,22 @@ etabs:
                   - delete
                   - share
                 quotaF: 50
-  - regex: '(?P<uai>\d{7}\w);'
+    # les règles pour tous les etablissement identifiés par leurs UAI
+  - regexEtabs: '(?P<uai>\d{7}\w)' # cette regex s'applique sur chaque lignes non commentées du fichier allEtabs.txt,   
+    ldapFilterGroups: '(cn=*:Etablissements:*_$uai:groupes_locaux:nextcloud:*)'
+    regexes: 
+      - regex: '^[^_:]+:Etablissements:([^_:]+\_(\d{7}\w)):groupes_locaux:nextcloud:(\w+):(adminGF)$'
+        last: ifMatch
+        group: '%3$s.admin.%1$s.GF'
+        folder: &fetab '%3$s.%1$s'
+        permF:
+          - write
+          - share
+          - delete
+        quotaF: 100
+        admin: *fetab
+      - regex: '^[^_:]+:Etablissements:([^_:]+\_(\d{7}\w)):groupes_locaux:nextcloud:(\w+):(\w+)$'
+        group: '%3$s.%4$s.%1$s.GF'
+        folder: '%3$s.%1$s'
+        permF: []
 ...

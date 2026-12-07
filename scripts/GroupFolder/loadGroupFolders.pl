@@ -59,7 +59,7 @@ my $userLoad;
 local $YAML::XS::ForbidDuplicateKeys = 1; # ne marche pas vraiement
 {
 	my $cpt;
-	my %orderTags = map(($_, $cpt++) ,qw/suffixGroup var etabs nom siren ldapFilterList ldapFilterGroups regexes regex last uai groups group quotaG admin folders folder permF quotaF/);
+	my %orderTags = map(($_, $cpt++) ,qw/suffixGroup var etabs nom siren regexEtabs ldapFilterList ldapFilterGroups regexes regex last uai groups group quotaG admin folders folder permF quotaF/);
 	sub orderTags {
 		my @ary;
 		my $decalage = 0; #le decalage du au variable nommées genre \maVar
@@ -147,7 +147,7 @@ unless ($useTimeStamp) {
 
 §LOG "-------- Start $0 " , join(" ", @ARGV), ' --------';
 if ($isEtabList) {
-	§INFO "tient compte que des sirens : $isEtabList";
+	§INFO "tient compte que des étabs : $isEtabList";
 }
 §INFO "configFile= ", $configFile;
 §INFO "logsFile= ", $logsFile;
@@ -446,13 +446,14 @@ GROUPLDAP:
 
 sub traitementOneEtab {
 	my ($idEtab, $filtreLdapList, $nomEtab) = @_;
-	my $trace = " etab: $idEtab; ";
-	my ($etabNC, $isUai) = Etab->readNC($idEtab);
-	
-	
+
 	if (!$useTimeStamp && $isEtabList && !($isEtabList=~ m/$idEtab/)) {
+		§DEBUG "($idEtab non traité";
 		return 0;
 	}
+
+	my $trace = " etab: $idEtab; ";
+	my ($etabNC, $isUai) = Etab->readNC($idEtab);
 
 	unless ($etabNC) {
 		if ($isUai || !$nomEtab){ # on ne crééer pas les établissement scolaire (donnés par l'uai)
@@ -482,8 +483,11 @@ sub traitementOneEtab {
 	foreach my $confFiltreLdap (@$filtreLdapList) {
 		#faire la requete ldap
 		my $filtreLdap =  $confFiltreLdap->{ldapFilterGroups};
+		
 		chomp $filtreLdap ;
 
+		$filtreLdap=$etabVariables->remplace($filtreLdap, "$trace  $filtreLdap: ");
+		
 		my $localTrace = "$trace $filtreLdap: ";
 		
 		if ($useTimeStamp && $lastTimeStampLdap) {
@@ -533,11 +537,11 @@ sub traitementEtab {
 
 sub listEtabByRegex {
 	my ($confEtab) = @_; 
-	my $regexEtabs = $confEtab->{regex};
+	my $regexEtabs = $confEtab->{regexEtabs};
 	my @listEtab =();
 	if ($regexEtabs) {
 		# cette regex va être utlisé pour recuperer les etabs du fichier all etab.
-		my $etabFile =  ${util::PARAM}{'NC_CONF'}. "/$fileEtab";
+		my $etabFile =  ${util::PARAM}{'NC_DATA'}. "/$fileEtab";
 		open ETABS , $etabFile or §FATAL "$! $etabFile";
 		while (<ETABS>) {
 			next if (/^(#|\s*$)/);
