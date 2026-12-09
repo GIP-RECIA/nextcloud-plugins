@@ -48,7 +48,7 @@
 		# exécute la commande tar et met les erreurs dans  le fichier de log ou stderr suivant le niveau et le mode
 
 	Les dernier parametres  facultatif (syntaxe des hash): OUT, ERR, MOD
-	Si on veut traiter les sorties de la commande ou peut passer des closure dans les parametres OUT ou ERR,
+	Si on veut traiter les sorties de la commande on peut passer des closures dans les parametres OUT ou ERR,
 	$_ donne chaque ligne renvoyée par la commande.
 	Exemple:
 	§SYSTEM "tar -cvzf monfichier.tgz monrep", OUT => sub {print $_;}, ERR => sub { $nbErr++ ; $lastErr = $_}, MOD => 0;

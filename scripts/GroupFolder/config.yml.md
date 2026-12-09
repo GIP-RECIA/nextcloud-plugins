@@ -1,7 +1,7 @@
-## La conf de loadGroupFolders.
+# La conf de loadGroupFolders.
 La déclaration des groupes et de leurs associations aux GroupFolders ce fait dans le fichier 'config.yml'.
 
-### Micro rappel de la syntaxe yaml et conventions ([ref wikipedia](https://en.wikipedia.org/wiki/YAML)).
+## Micro rappel de la syntaxe yaml et conventions ([ref wikipedia](https://en.wikipedia.org/wiki/YAML)).
 Les paramètres sont déclarés avec la syntaxe "clé: valeur";
 ainsi 
 
@@ -45,7 +45,7 @@ peuvent être  référencés avec un astérisque (*identifiant). Tout l'arbre so
 
 
 
-### Les paramètres:
+## Les paramètres:
 Dans l'ordre d'utilisation (avec la bonne indentation):
 
 **etabs**: Liste des établissements à traiter.  
@@ -102,7 +102,7 @@ Dans l'ordre d'utilisation (avec la bonne indentation):
 
 			- **admin**: regex qui filtre parmis tous des GroupFolders existant ceux sur lesquels le groupe NC donné par ***group*** aurra des droits d'administration.
 
-### Exemple et raccoursi.
+## Exemple et raccoursi.
 Pour les paramètres de listes ***ldapFilterList*** ***groups*** et ***folders***, si la liste contient qu'un élément
 on peut omettre le paramètre de liste et déclarer son contenu directement dans son contenant (resp ***ldapFilterGroups*** ***regex*** et ***group***)
 Par exemple:
@@ -153,7 +153,7 @@ C'est la façon pour associer plusieurs groupes Grouper à un même GF.
 La dernière ***regex*** ne créé pas de GF, mais elle permet de donner les droits admin aux membres de `ASC_Bureau` sur tous les GF créés par la 1re ***regex***.
 Elle doit être positionée en dernier pour que les GF soient créés avant son application.
 
-### Exemple complet:
+## Exemple complet:
 
 	---
 
