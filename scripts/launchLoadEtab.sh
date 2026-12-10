@@ -19,7 +19,9 @@ rm ${lock}1 ${lock}2 ${lock}3
 # et on repose les verous pour les empécher de revenir
 (flock -x 7 ; flock -x 8 ; flock -x 9;
 
+	echo -e "\nloadGroupFolders.pl -l 3 up"
 	/usr/bin/nice $rcode/GroupFolder/loadGroupFolders.pl -l 3 up 2>&1 | /usr/bin/perl -n -e 'END{map {print ">$_";} @ERROR;} push @ERROR , $_ if /error/i; next if /=>/; print;'
+	echo -e "\nloadEtabs.pl all"
 	/usr/bin/nice $rcode/loadEtabs.pl all 2>&1 | /usr/bin/perl -n -e 'END{map {print ">$_";} @ERROR;} push @ERROR , $_ if /error/i; next if /=>/; print;'
 
 ) 7>${lock}1 8>${lock}2 9>${lock}3

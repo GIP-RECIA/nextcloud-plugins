@@ -506,7 +506,7 @@ sub traitementOneEtab {
 			$etabNC->timestamp($newTimeStampLdap);
 
 		} else {
-			§INFO "pas de groupe LDAP";
+			§INFO "filtre Ldap ne ramenant aucun groupe: $filtreLdap";
 		}
 	}
 	
