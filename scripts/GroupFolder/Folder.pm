@@ -131,8 +131,9 @@ sub getFolder {
 sub findFolders {
 	my ($class, $pattern) =@_;
 	my @folders;
+	my $rgx = qr/$pattern/;
 	while (my ($mountpoint, $folder) = each %folderInBase ) {
-		if ($mountpoint =~ /$pattern/) {
+		if ($mountpoint =~ $rgx) {
 			push @folders, $folder;
 		}
 	}

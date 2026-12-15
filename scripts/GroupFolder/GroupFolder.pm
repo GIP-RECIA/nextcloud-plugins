@@ -6,9 +6,9 @@ use strict;
 use utf8;
 use Data::Dumper;
 
+# ajoute le droit d'admin a un groupe sur un ensemble de GF donné par une regex 
 sub addGroup4AdminFolder {
 	my $class = shift;
-	my $etabNC = shift;
 	my $groupNC = shift;
 	my $adminFormat = shift;
 	my @grpMatched = @_;
@@ -31,6 +31,17 @@ sub addGroup4AdminFolder {
 	}
 }
 
+# add un groupe a l'ensemble des GF existants donnés par une regex. 
+sub addGroup2folder {
+	my ($class, $groupNC, $regexFolder, $permF) = @_;
+	$permF = [] unless $permF;
+	for my $folder (Folder->findFolders($regexFolder)) {
+		if ($folder) {
+			$folder->addGroup($groupNC, @$permF);
+		}
+	};
+}
+
 my $isForceQuota = 0;
 sub forceQuota{
 	$isForceQuota = shift;
@@ -39,7 +50,6 @@ sub forceQuota{
 
 sub createFolder4Group {
 	my $class = shift;
-	my $etabNC = shift;
 	my $folderFormat = shift;
 	my $quotaF = shift;
 	my $permF = shift;

@@ -67,13 +67,8 @@ etabs:
               - delete
       - regex: '^coll:Collectivites:(GIP-RECIA)_18450311800046:Services:Secrétariat Général:(Direction)'
         group: '%2$s.%1$s'
-        folders:
-          - folder: 'GIP-RECIA/E-éducation - Logiciels libres/ePortfolio'
-            permF: [write]
-          - folder: 'GIP-RECIA/E-éducation - Logiciels libres/Logiciels libres'
-            permF: [write]
-          - folder: 'GIP-RECIA/E-éducation - Logiciels libres/ENT'
-            permF: [write]
+        regexFolder: '^GIP-RECIA/E-éducation - Logiciels libres/[^/]+$'
+        permF: [write]
       - regex: '^coll:Collectivites:(GIP-RECIA)_18450311800046:Services:([^:]+):([^:]+)$'
         last: ifMatch
         groups:

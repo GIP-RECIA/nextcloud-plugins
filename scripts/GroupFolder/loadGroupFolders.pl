@@ -58,7 +58,7 @@ my $userLoad;
 local $YAML::XS::ForbidDuplicateKeys = 1; # ne marche pas vraiement
 {
 	my $cpt;
-	my %orderTags = map(($_, $cpt++) ,qw/suffixGroup etabs nom siren ldapFilterList ldapFilterGroups regexes regex last uai groups group quotaG admin folders folder permF quotaF/);
+	my %orderTags = map(($_, $cpt++) ,qw/suffixGroup etabs nom siren ldapFilterList ldapFilterGroups regexes regex last uai groups group quotaG admin folders regexFolder folder permF quotaF/);
 	sub orderTags {
 		my @ary;
 		for ( keys %{shift()} ){
@@ -257,7 +257,6 @@ END {
 	§LOG "-------- Stop $0 ---------\n";
 }
 
-
 sub traitementRegexGroup {
 	my $etabNC = shift;
 	my $confGroupsList = shift;
@@ -281,26 +280,29 @@ sub traitementRegexGroup {
 			}
 			
 			foreach my $confFolder (@{$confFoldersList}) {
-				my $folderName = $confFolder->{folder};
-				if (ref($folderName) eq  'ARRAY') {
-					$folderName = join "/", @$folderName;
+				my $regexFolder  =  $confFolder->{regexFolder};
+				if ($regexFolder) {
+					GroupFolder->addGroup2folder($groupNC, $regexFolder, $confFolder->{permF});
+				} else {
+					my $folderName =  $confFolder->{folder};
+					if (ref($folderName) eq  'ARRAY') {
+						$folderName = join "/", @$folderName;
+					}
+					§DEBUG "foldername = ", Dumper($folderName);
+					GroupFolder->createFolder4Group(
+							$folderName,
+							$confFolder->{quotaF},
+							$confFolder->{permF},
+							$groupNC,
+							@grpRegexMatches
+						);
 				}
-				§DEBUG "foldername = ", Dumper($folderName);
-				GroupFolder->createFolder4Group(
-						$etabNC,
-						$folderName,
-						$confFolder->{quotaF},
-						$confFolder->{permF},
-						$groupNC,
-						@grpRegexMatches
-					);
 			}
 			
 			my $adminFolderFormat = $confGroup->{admin};
 
 			if ($adminFolderFormat) {
 				GroupFolder->addGroup4AdminFolder(
-						$etabNC,
 						$groupNC,
 						$adminFolderFormat,
 						@grpRegexMatches
@@ -309,7 +311,6 @@ sub traitementRegexGroup {
 		}
 	}
 }
-
 
 sub traitementEtabGroup {
 	my $confEtab = shift;
